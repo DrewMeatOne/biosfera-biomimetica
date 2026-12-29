@@ -1,0 +1,3050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biosfera Biomimética — Simulador Civilizatorio Realista (20 a 500 años)</title>
+  <!-- Fuentes opcionales con fallback nativo para funcionamiento 100% autocontenido -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =======================================================================
+       1. DESIGN TOKENS Y ESTÉTICA "OBSERVATORIO BIOSFÉRICO"
+       ======================================================================= */
+    :root {
+      color-scheme: dark;
+      --bg-base: #050a10;
+      --bg-surface: rgba(11, 19, 31, 0.84);
+      --bg-elevated: rgba(17, 29, 46, 0.88);
+      --bg-chip: rgba(15, 23, 42, 0.82);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --crimson: #f43f5e;
+      --violet: #a78bfa;
+      --lime: #84cc16;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 70% 45% at 12% 0%, rgba(16, 185, 129, 0.12), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 90% 8%, rgba(6, 182, 212, 0.10), transparent 62%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(15, 23, 42, 0.7), transparent 70%);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* =======================================================================
+       2. CABECERA SUPERIOR
+       ======================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-left: 0;
+      border-right: 0;
+      border-top: 0;
+    }
+
+    .topbar-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.20));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #34d399;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-scenario {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.34);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041014;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #34d399, #22d3ee);
+      color: #041014;
+    }
+
+    .btn-sound-on {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+    }
+
+    /* =======================================================================
+       3. LAYOUT PRINCIPAL
+       ======================================================================= */
+    .main-grid {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 18px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.56fr) minmax(350px, 440px);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* =======================================================================
+       4. HUD COMPACTO DE 6 INDICADORES
+       ======================================================================= */
+    .hud-strip {
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .hud-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hud-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .hud-card {
+      background: rgba(7, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .hud-card.danger-pulse {
+      border-color: rgba(244, 63, 94, 0.65);
+      animation: pulseDanger 1.8s infinite;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.42); }
+      50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+
+    .hud-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hud-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hud-bar-bg {
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.65);
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.14s linear, background-color 0.2s ease;
+    }
+
+    /* =======================================================================
+       5. ESCENARIO CANVAS PRINCIPAL
+       ======================================================================= */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(430px, 58vh, 620px);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      background: #050a10;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    #biosphereCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-shock-toast {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 15;
+      max-width: min(380px, calc(100% - 28px));
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: rgba(9, 14, 24, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .stage-shock-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stage-shock-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fcd34d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-shock-desc {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .stage-year-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 12;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(5, 10, 16, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stage-year-badge strong {
+      color: #ffffff;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tarjeta de Veredicto Final */
+    .verdict-card {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 25;
+      width: min(410px, calc(100% - 28px));
+      border-radius: 16px;
+      background: rgba(8, 14, 24, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      padding: 16px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7);
+      display: none;
+    }
+
+    .verdict-card.visible {
+      display: block;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .verdict-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .verdict-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .verdict-title {
+      margin: 6px 0 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .verdict-body {
+      margin: 8px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .verdict-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .verdict-m {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+    }
+
+    .verdict-m span {
+      display: block;
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .verdict-m strong {
+      font-size: 12px;
+      color: #f8fafc;
+    }
+
+    .verdict-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* =======================================================================
+       6. REPRODUCTOR TEMPORAL
+       ======================================================================= */
+    .player-panel {
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(7, 13, 22, 0.9);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: #ffffff;
+    }
+
+    .seg-btn.active {
+      background: var(--emerald);
+      color: #041014;
+      font-weight: 700;
+    }
+
+    .seg-btn.active-speed {
+      background: rgba(51, 65, 85, 0.95);
+      color: #ffffff;
+    }
+
+    .scrubber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+
+    .scrubber-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+    }
+
+    .scrubber-markers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    input[type="range"].timeline-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      background: transparent;
+      margin: 0;
+      position: relative;
+      z-index: 5;
+      cursor: pointer;
+    }
+
+    input[type="range"].timeline-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+      cursor: grab;
+    }
+
+    input[type="range"].timeline-input::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+      cursor: grab;
+    }
+
+    /* =======================================================================
+       7. CRÓNICA DE EVENTOS
+       ======================================================================= */
+    .chronicle-panel {
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: none;
+    }
+
+    .chronicle-panel.open {
+      display: block;
+    }
+
+    .chronicle-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      max-height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chronicle-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(7, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .chronicle-year {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      color: #67e8f9;
+      flex-shrink: 0;
+      min-width: 52px;
+    }
+
+    /* =======================================================================
+       8. PANEL DERECHO: BRÚJULA + 6 TRACKBARS + 9 MECANISMOS
+       ======================================================================= */
+    .right-panel {
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1120px) {
+      .right-panel {
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    .compass-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 318px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #compassCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #compassCanvas:active {
+      cursor: grabbing;
+    }
+
+    .scenario-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .sc-pill {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--bg-chip);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sc-pill:hover {
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    .sc-pill.active {
+      background: rgba(16, 185, 129, 0.20);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      margin: 0;
+    }
+
+    /* Toggles */
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(7, 13, 22, 0.72);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-card span.t-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .switch {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.9);
+      transition: background 0.2s ease;
+    }
+
+    .switch-slider::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--emerald);
+    }
+
+    .switch input:checked + .switch-slider::after {
+      transform: translateX(15px);
+    }
+
+    /* Sliders */
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .slider-top label {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .slider-desc {
+      margin: 0;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    input[type="range"].bio-track {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--track-color, #10b981) 0%,
+        var(--track-color, #10b981) var(--pct, 50%),
+        rgba(51, 65, 85, 0.78) var(--pct, 50%),
+        rgba(51, 65, 85, 0.78) 100%
+      );
+      outline: none;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    input[type="range"].bio-track::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--track-color, #10b981);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].bio-track::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].bio-track::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--track-color, #10b981);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 9 Mecanismos Biomiméticos */
+    .mech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mech-card {
+      position: relative;
+      padding: 6px 7px;
+      border-radius: 8px;
+      background: rgba(7, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: help;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .mech-card.active {
+      background: rgba(16, 185, 129, 0.11);
+      border-color: rgba(16, 185, 129, 0.36);
+    }
+
+    .mech-name {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mech-card.active .mech-name {
+      color: #a7f3d0;
+    }
+
+    .mech-bar {
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.65);
+      overflow: hidden;
+    }
+
+    .mech-bar > div {
+      height: 100%;
+      border-radius: 999px;
+      background: #10b981;
+      transition: width 0.2s ease;
+    }
+
+    /* Scrollbars sutiles */
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+    }
+
+    /* Toast de exportación */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- CABECERA SUPERIOR                                                     -->
+  <!-- ===================================================================== -->
+  <header class="topbar glass">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3C7 6 4.5 10.5 5 15.5c.4 3.5 3.2 5.5 7 5.5s6.6-2 7-5.5C19.5 10.5 17 6 12 3Z" />
+            <path d="M12 3v18" />
+            <path d="M12 9l4-2.2M12 13.5l-4.2-2.3M12 16.5l3.5-1.8" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">Biosfera Biomimética — Simulador Civilizatorio Realista</h1>
+          <p class="brand-sub">Modelo acoplado clima · suelo · biodiversidad · demografía · Atkinson (20 a 500 años)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="headerScenarioTag" class="pill-scenario">Bosque Maduro</span>
+        <button id="btnChronicle" type="button" class="btn">
+          <span>Crónica</span>
+          <span id="chronicleBadge" style="font-family:var(--font-mono);font-size:10px;color:#67e8f9;">0</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="btn">Exportar CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CUERPO PRINCIPAL                                                      -->
+  <!-- ===================================================================== -->
+  <main class="main-grid">
+
+    <!-- COLUMNA IZQUIERDA: HUD + CANVAS VIVO + REPRODUCTOR + CRÓNICA -->
+    <section class="left-col">
+
+      <!-- 1. HUD COMPACTO DE 6 INDICADORES -->
+      <div class="hud-strip glass" aria-label="Indicadores en tiempo real">
+        <!-- 1. Año y Estado -->
+        <div id="hudStateCard" class="hud-card">
+          <div class="hud-label">Estado Civilizatorio</div>
+          <div class="hud-val-row">
+            <span id="hudStatus" class="hud-val" style="font-size:12px;color:#34d399;">Simbiosis</span>
+          </div>
+          <div id="hudYearSub" class="hud-sub">Año 0 / 100</div>
+        </div>
+
+        <!-- 2. Capital Natural -->
+        <div class="hud-card">
+          <div class="hud-label">Capital Natural (Kₙ)</div>
+          <div class="hud-val-row">
+            <span id="hudKn" class="hud-val" style="color:#34d399;">96.0</span>
+            <span class="hud-sub">/ 100</span>
+          </div>
+          <div class="hud-bar-bg"><div id="barKn" class="hud-bar-fill" style="width:96%;background:#10b981;"></div></div>
+        </div>
+
+        <!-- 3. Bienestar Atkinson -->
+        <div class="hud-card">
+          <div class="hud-label">Bienestar (WB_eco)</div>
+          <div class="hud-val-row">
+            <span id="hudWb" class="hud-val" style="color:#22d3ee;">40.0</span>
+            <span id="hudLearn" class="hud-sub">Apr +0%</span>
+          </div>
+          <div class="hud-bar-bg"><div id="barWb" class="hud-bar-fill" style="width:55%;background:#06b6d4;"></div></div>
+        </div>
+
+        <!-- 4. Clima -->
+        <div class="hud-card">
+          <div class="hud-label">Clima (+ΔT &amp; CO₂)</div>
+          <div class="hud-val-row">
+            <span id="hudTemp" class="hud-val" style="color:#fbbf24;">+1.15°C</span>
+            <span id="hudCo2" class="hud-sub">420 ppm</span>
+          </div>
+          <div class="hud-bar-bg"><div id="barTemp" class="hud-bar-fill" style="width:20%;background:#f59e0b;"></div></div>
+        </div>
+
+        <!-- 5. Biodiversidad -->
+        <div class="hud-card">
+          <div class="hud-label">Biodiversidad &amp; Suelo</div>
+          <div class="hud-val-row">
+            <span id="hudBio" class="hud-val" style="color:#2dd4bf;">92%</span>
+            <span id="hudSoil" class="hud-sub">Suelo 94%</span>
+          </div>
+          <div class="hud-bar-bg"><div id="barBio" class="hud-bar-fill" style="width:92%;background:#2dd4bf;"></div></div>
+        </div>
+
+        <!-- 6. Desigualdad y Población -->
+        <div class="hud-card">
+          <div class="hud-label">Desigualdad &amp; Pob.</div>
+          <div class="hud-val-row">
+            <span id="hudAtk" class="hud-val" style="color:#c4b5fd;">A: 0.04</span>
+            <span id="hudPop" class="hud-sub">8.1B</span>
+          </div>
+          <div class="hud-bar-bg"><div id="barAtk" class="hud-bar-fill" style="width:12%;background:#a78bfa;"></div></div>
+        </div>
+      </div>
+
+      <!-- 2. LIENZO PANORÁMICO VIVO A 60 FPS -->
+      <div id="stageWrap" class="stage-wrap">
+        <canvas id="biosphereCanvas"></canvas>
+
+        <!-- Aviso discreto de choque externo -->
+        <div id="shockToast" class="stage-shock-toast">
+          <div id="shockToastTitle" class="stage-shock-title">⚡ Evento Externo</div>
+          <div id="shockToastDesc" class="stage-shock-desc"></div>
+        </div>
+
+        <!-- Etiqueta de año sobre el lienzo -->
+        <div class="stage-year-badge">
+          <span>AÑO</span>
+          <strong id="stageYear">0</strong>
+          <span id="stageHorizon">/ 100</span>
+        </div>
+
+        <!-- Tarjeta de Veredicto Final -->
+        <div id="verdictCard" class="verdict-card">
+          <div class="verdict-header">
+            <div>
+              <span id="verdictTag" class="verdict-tag">Veredicto Final</span>
+              <h3 id="verdictTitle" class="verdict-title">Destino de la Biosfera</h3>
+            </div>
+            <button id="btnCloseVerdict" type="button" class="btn" style="padding:4px 8px;" aria-label="Cerrar veredicto">✕</button>
+          </div>
+          <p id="verdictBody" class="verdict-body"></p>
+          <div class="verdict-metrics">
+            <div class="verdict-m"><span>Clima Final</span><strong id="vTemp">+1.2°C</strong></div>
+            <div class="verdict-m"><span>Desigualdad A(ε)</span><strong id="vAtk">0.05</strong></div>
+            <div class="verdict-m"><span>Población</span><strong id="vPop">9.2B</strong></div>
+          </div>
+          <div class="verdict-actions">
+            <button id="btnVerdict500" type="button" class="btn btn-primary" style="font-size:11px;padding:6px 10px;">Probar en 500 años</button>
+            <button id="btnVerdictReplay" type="button" class="btn" style="font-size:11px;padding:6px 10px;">Repetir simulación</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. REPRODUCTOR TEMPORAL -->
+      <div class="player-panel glass">
+        <div class="player-row">
+          <div class="btn-group">
+            <button id="btnPlay" type="button" class="btn btn-primary">
+              <span id="playIcon">▶</span>
+              <span id="playLabel">Play</span>
+            </button>
+            <button id="btnRestart" type="button" class="btn">↺ Reiniciar</button>
+            <button id="btnSound" type="button" class="btn" title="Activar o silenciar sonido ambiental procedural">
+              <span id="soundIcon">🔇</span>
+              <span>Sonido</span>
+            </button>
+          </div>
+
+          <div class="btn-group">
+            <!-- Selector de Velocidad -->
+            <div class="segmented" role="group" aria-label="Velocidad de reproducción">
+              <button type="button" data-speed="1" class="seg-btn speed-btn active-speed">1x</button>
+              <button type="button" data-speed="2" class="seg-btn speed-btn">2x</button>
+              <button type="button" data-speed="4" class="seg-btn speed-btn">4x</button>
+              <button type="button" data-speed="10" class="seg-btn speed-btn">10x</button>
+              <button type="button" data-speed="25" class="seg-btn speed-btn">25x</button>
+            </div>
+
+            <!-- Selector de Horizonte -->
+            <div class="segmented" role="group" aria-label="Horizonte temporal">
+              <button type="button" data-horizon="20" class="seg-btn horizon-btn">20a</button>
+              <button type="button" data-horizon="40" class="seg-btn horizon-btn">40a</button>
+              <button type="button" data-horizon="100" class="seg-btn horizon-btn active">100a</button>
+              <button type="button" data-horizon="500" class="seg-btn horizon-btn">500a</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="scrubber-header">
+            <span id="scrubberText">Año 0 de 100</span>
+            <span id="scrubberLegend" style="display:flex;gap:10px;font-size:10px;">
+              <span><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#f59e0b;margin-right:4px;"></span>Choques</span>
+              <span id="collapseLegend" style="display:none;color:#fb7185;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#f43f5e;margin-right:4px;"></span>Colapso</span>
+            </span>
+          </div>
+          <div class="scrubber-wrap">
+            <div class="scrubber-track">
+              <div id="scrubberFill" class="scrubber-fill"></div>
+              <div id="scrubberMarkers" class="scrubber-markers"></div>
+            </div>
+            <input id="timelineScrubber" type="range" min="0" max="100" step="1" value="0" class="timeline-input" aria-label="Línea de tiempo" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. CRÓNICA DE EVENTOS (DESPLEGABLE) -->
+      <div id="chroniclePanel" class="chronicle-panel glass">
+        <div class="section-head">
+          <h2 class="section-title" style="color:#67e8f9;">Crónica de Eventos y Choques</h2>
+          <span id="chronicleSummary" style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);"></span>
+        </div>
+        <ul id="chronicleList" class="chronicle-list thin-scroll"></ul>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: BRÚJULA + TRACKBARS + 9 MECANISMOS -->
+    <aside class="right-panel glass thin-scroll">
+
+      <!-- A) BRÚJULA CIRCULAR INTERACTIVA -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Brújula de Escenarios</h2>
+            <div id="compassStatus" style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">
+              Escenario: <strong style="color:#fff;">Bosque Maduro</strong>
+            </div>
+          </div>
+          <span id="compassCoords" style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);background:rgba(7,13,22,0.8);padding:3px 7px;border-radius:6px;border:1px solid var(--border-subtle);">
+            x:+0.78 y:+0.78
+          </span>
+        </div>
+
+        <div class="compass-wrap">
+          <canvas id="compassCanvas"></canvas>
+        </div>
+
+        <div id="scenarioPills" class="scenario-pills"></div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- B) TOGGLES Y 6 TRACKBARS ENLAZADOS -->
+      <div class="toggles-grid">
+        <label class="toggle-card">
+          <span class="t-label">Choques cíclicos activos</span>
+          <span class="switch">
+            <input id="chkShocks" type="checkbox" checked />
+            <span class="switch-slider"></span>
+          </span>
+        </label>
+        <label class="toggle-card">
+          <span class="t-label">Homeostasis preventiva</span>
+          <span class="switch">
+            <input id="chkHomeoPrev" type="checkbox" checked />
+            <span class="switch-slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="sliders-stack">
+        <div class="section-head">
+          <h2 class="section-title" style="color:#67e8f9;">6 Trackbars Enlazados</h2>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">Sincronizados con brújula</span>
+        </div>
+
+        <!-- 1. Reciclaje / Circularidad -->
+        <div class="slider-item">
+          <div class="slider-top">
+            <label for="slEta">1. Reciclaje / Circularidad (η_r)</label>
+            <span id="valEta" class="slider-val" style="color:#34d399;">0.88</span>
+          </div>
+          <input id="slEta" type="range" min="0.10" max="0.95" step="0.01" value="0.88" class="bio-track" style="--track-color:#10b981;" />
+          <p class="slider-desc">Reduce extracción virgen, emisiones de CO₂ y vulnerabilidad ante bloqueos.</p>
+        </div>
+
+        <!-- 2. Rebote de Jevons -->
+        <div class="slider-item">
+          <div class="slider-top">
+            <label for="slGamma">2. Rebote de Jevons (γ)</label>
+            <span id="valGamma" class="slider-val" style="color:#fbbf24;">0.18</span>
+          </div>
+          <input id="slGamma" type="range" min="0.00" max="1.00" step="0.01" value="0.18" class="bio-track" style="--track-color:#f59e0b;" />
+          <p class="slider-desc">Aumenta la producción deseada al ganar eficiencia; si es alto, puede causar colapso diferido.</p>
+        </div>
+
+        <!-- 3. Cooperación Micorrízica y Justicia -->
+        <div class="slider-item">
+          <div class="slider-top">
+            <label for="slCoop">3. Cooperación Micorrízica y Justicia</label>
+            <span id="valCoop" class="slider-val" style="color:#22d3ee;">88%</span>
+          </div>
+          <input id="slCoop" type="range" min="0" max="100" step="1" value="88" class="bio-track" style="--track-color:#06b6d4;" />
+          <p class="slider-desc">Frena la concentración de riqueza, estabiliza la demografía y amortigua choques en red.</p>
+        </div>
+
+        <!-- 4. Homeostasis y Tope Ecológico -->
+        <div class="slider-item">
+          <div class="slider-top">
+            <label for="slHomeo">4. Homeostasis y Tope Ecológico</label>
+            <span id="valHomeo" class="slider-val" style="color:#a3e635;">90%</span>
+          </div>
+          <input id="slHomeo" type="range" min="0" max="100" step="1" value="90" class="bio-track" style="--track-color:#84cc16;" />
+          <p class="slider-desc">Limita la extracción anual y activa frenos preventivos antes de acercarse a Kₙ &lt; 30.</p>
+        </div>
+
+        <!-- 5. Aversión a la Desigualdad -->
+        <div class="slider-item">
+          <div class="slider-top">
+            <label for="slEps">5. Aversión a Desigualdad (Atkinson ε)</label>
+            <span id="valEps" class="slider-val" style="color:#c4b5fd;">1.50</span>
+          </div>
+          <input id="slEps" type="range" min="0.20" max="3.00" step="0.05" value="1.50" class="bio-track" style="--track-color:#a78bfa;" />
+          <p class="slider-desc">Parámetro ético: valores mayores penalizan más la desigualdad en el bienestar WB_eco.</p>
+        </div>
+
+        <!-- 6. Intensidad de Choques Externos -->
+        <div class="slider-item">
+          <div class="slider-top">
+            <label for="slShock">6. Intensidad de Choques Externos</label>
+            <span id="valShock" class="slider-val" style="color:#fb7185;">45%</span>
+          </div>
+          <input id="slShock" type="range" min="0" max="90" step="1" value="45" class="bio-track" style="--track-color:#f43f5e;" />
+          <p class="slider-desc">Severidad de crisis climáticas, energéticas o bloqueos que golpean periódicamente.</p>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- C) 9 MECANISMOS BIOMIMÉTICOS -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="section-head">
+          <h2 class="section-title" style="color:var(--text-secondary);">9 Mecanismos Biomiméticos</h2>
+          <span id="mechCount" style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:#34d399;">9 / 9</span>
+        </div>
+        <div id="mechGrid" class="mech-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;"></span><span id="toastMsg"></span></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. DEFINICIÓN DE LOS 10 ESCENARIOS Y LOS 9 MECANISMOS BIOMIMÉTICOS
+      //    Brújula:
+      //    Eje X: Oeste (-1 Lineal/Extractivo)   <-> Este (+1 Circular/Regenerativo)
+      //    Eje Y: Sur (-1 Desigualdad/Aislamiento) <-> Norte (+1 Justicia/Micorrizas)
+      // =========================================================================
+      const SCENARIOS = [
+        {
+          id: 'bosque',
+          name: 'Bosque Maduro',
+          short: 'Bosque',
+          x: 0.76, y: 0.76,
+          color: '#10b981',
+          params: { eta: 0.88, gamma: 0.18, coop: 88, homeo: 90, eps: 1.50, shock: 45, useShocks: true, homeoPrev: true },
+        },
+        {
+          id: 'pacto',
+          name: 'Pacto Político-Ecológico',
+          short: 'Pacto',
+          x: 0.56, y: 0.62,
+          color: '#2dd4bf',
+          params: { eta: 0.78, gamma: 0.28, coop: 82, homeo: 82, eps: 1.65, shock: 48, useShocks: true, homeoPrev: true },
+        },
+        {
+          id: 'circular_equidad',
+          name: 'Economía Circular con Equidad',
+          short: 'Circular',
+          x: 0.82, y: 0.28,
+          color: '#06b6d4',
+          params: { eta: 0.86, gamma: 0.34, coop: 68, homeo: 76, eps: 1.50, shock: 45, useShocks: true, homeoPrev: true },
+        },
+        {
+          id: 'jevons',
+          name: 'Paradoja de Jevons',
+          short: 'Jevons',
+          x: 0.52, y: -0.34,
+          color: '#fb923c',
+          params: { eta: 0.84, gamma: 0.96, coop: 32, homeo: 18, eps: 1.40, shock: 45, useShocks: true, homeoPrev: false },
+        },
+        {
+          id: 'tecnocracia',
+          name: 'Tecnocracia Desigual',
+          short: 'Tecnocracia',
+          x: 0.66, y: -0.72,
+          color: '#a78bfa',
+          params: { eta: 0.82, gamma: 0.25, coop: 12, homeo: 84, eps: 2.00, shock: 45, useShocks: true, homeoPrev: true },
+        },
+        {
+          id: 'transicion',
+          name: 'Transición Frágil',
+          short: 'Transición',
+          x: 0.04, y: 0.06,
+          color: '#f59e0b',
+          params: { eta: 0.56, gamma: 0.52, coop: 50, homeo: 48, eps: 1.50, shock: 50, useShocks: true, homeoPrev: true },
+        },
+        {
+          id: 'inercia',
+          name: 'Inercia Actual (BAU)',
+          short: 'Inercia',
+          x: -0.54, y: -0.32,
+          color: '#fb7185',
+          params: { eta: 0.24, gamma: 0.65, coop: 28, homeo: 22, eps: 1.45, shock: 52, useShocks: true, homeoPrev: false },
+        },
+        {
+          id: 'extractivismo',
+          name: 'Extractivismo Acelerado',
+          short: 'Extractivo',
+          x: -0.78, y: -0.74,
+          color: '#e11d48',
+          params: { eta: 0.14, gamma: 0.92, coop: 12, homeo: 5, eps: 1.50, shock: 60, useShocks: true, homeoPrev: false },
+        },
+        {
+          id: 'colapso_diferido',
+          name: 'Colapso Diferido',
+          short: 'Diferido',
+          x: 0.18, y: -0.44,
+          color: '#f97316',
+          params: { eta: 0.62, gamma: 0.62, coop: 34, homeo: 36, eps: 1.50, shock: 48, useShocks: true, homeoPrev: false },
+        },
+        {
+          id: 'biorregion_crisis',
+          name: 'Biorregión Solidaria en Crisis',
+          short: 'Solidaria',
+          x: -0.28, y: 0.78,
+          color: '#38bdf8',
+          params: { eta: 0.64, gamma: 0.25, coop: 94, homeo: 74, eps: 1.80, shock: 86, useShocks: true, homeoPrev: true },
+        },
+      ];
+
+      const MECHANISMS = [
+        { id: 'homeo', name: 'Homeostasis', tip: 'Autorregulación que frena la extracción antes de cruzar el umbral ecológico.', score: (p) => (p.homeoPrev ? 1 : 0.45) * (p.homeo / 100) },
+        { id: 'mico', name: 'Micorrizas', tip: 'Red solidaria distribuida que transfiere recursos ante crisis y frena desigualdad.', score: (p) => p.coop / 100 },
+        { id: 'sucesion', name: 'Sucesión', tip: 'Madurez ecológica: priorizar bienestar sostenido sobre crecimiento extractivo.', score: (p) => Math.max(0, Math.min(1, p.eta * 0.6 + (1 - p.gamma) * 0.4)) },
+        { id: 'div', name: 'Diversidad', tip: 'Redundancia funcional que amortigua plagas, sequías y bloqueos.', score: (p) => Math.max(0, Math.min(1, (p.coop / 100) * 0.5 + (p.homeo / 100) * 0.5)) },
+        { id: 'mod', name: 'Modularidad', tip: 'Gobernanza policéntrica capaz de contener fallos sin colapso global.', score: (p) => Math.max(0, Math.min(1, (p.coop / 100) * 0.6 + p.eta * 0.4)) },
+        { id: 'local', name: 'Sintonía Local', tip: 'Adaptación a los límites bioclimáticos de cada territorio.', score: (p) => Math.max(0, Math.min(1, (p.homeo / 100) * 0.65 + (1 - p.gamma) * 0.35)) },
+        { id: 'quimica', name: 'Química Benigna', tip: 'Ciclos materiales limpios sin deuda tóxica ni climática.', score: (p) => (p.eta - 0.1) / 0.85 },
+        { id: 'enjambre', name: 'Enjambre', tip: 'Cooperación transparente y coordinación descentralizada.', score: (p) => Math.max(0, Math.min(1, (p.coop / 100) * 0.75 + (p.eps > 1.2 ? 0.25 : 0.1))) },
+        { id: 'aprendizaje', name: 'Aprendizaje', tip: 'Mejora evolutiva acumulativa de eficiencia y resiliencia a lo largo de los siglos.', score: (p) => Math.max(0, Math.min(1, (p.coop / 100) * 0.4 + (p.homeo / 100) * 0.3 + p.eta * 0.3)) },
+      ];
+
+      const SHOCK_TYPES = [
+        { name: 'Bloqueo de Suministros', type: 'supply', desc: 'Interrupción abrupta de cadenas globales de materias primas.' },
+        { name: 'Sequía Megarregional', type: 'drought', desc: 'Déficit hídrico severo que reduce la regeneración y los cultivos.' },
+        { name: 'Ola de Calor Extrema', type: 'heat', desc: 'Estrés térmico prolongado amplificado por el calentamiento global.' },
+        { name: 'Crisis Energética', type: 'energy', desc: 'Contracción súbita de oferta energética y costes logísticos.' },
+        { name: 'Plaga Agrícola', type: 'blight', desc: 'Pérdida temporal de productividad primaria en ecosistemas vulnerables.' },
+      ];
+
+      // =========================================================================
+      // 2. MOTOR CIENTÍFICO MULTI-SIGLO (20, 40, 100, 500 AÑOS)
+      // =========================================================================
+      const BASE_SHARES = [0.14, 0.17, 0.20, 0.23, 0.26];
+      const TARGET_SHARES = [0.05, 0.09, 0.14, 0.24, 0.48];
+      const UMBRAL_COLAPSO = 30.0;
+
+      function buildShockSchedule(T, enabled) {
+        if (!enabled) return [];
+        const list = [];
+        if (T <= 20) {
+          list.push({ start: 8, end: 11, ...SHOCK_TYPES[0] });
+        } else if (T <= 40) {
+          list.push({ start: 8, end: 11, ...SHOCK_TYPES[0] });
+          list.push({ start: 25, end: 28, ...SHOCK_TYPES[1] });
+        } else if (T <= 100) {
+          list.push({ start: 10, end: 13, ...SHOCK_TYPES[0] });
+          list.push({ start: 38, end: 41, ...SHOCK_TYPES[1] });
+          list.push({ start: 68, end: 71, ...SHOCK_TYPES[2] });
+          list.push({ start: 88, end: 91, ...SHOCK_TYPES[3] });
+        } else {
+          // 500 años: secuencia periódica determinista cada ~42–52 años
+          let y = 14;
+          let idx = 0;
+          while (y < T - 15) {
+            const dur = 3 + (idx % 2);
+            list.push({ start: y, end: y + dur, ...SHOCK_TYPES[idx % SHOCK_TYPES.length] });
+            y += 42 + ((idx * 11) % 14);
+            idx++;
+          }
+        }
+        return list;
+      }
+
+      function bienestarAtkinson(shares, totalK, epsilon) {
+        const sum = shares.reduce((a, b) => a + b, 0);
+        const norm = shares.map((s) => s / sum);
+        const n = norm.length;
+        const x = norm.map((s) => Math.max(totalK * s * n, 1e-9));
+        const mu = x.reduce((a, b) => a + b, 0) / n;
+        let ede;
+        if (Math.abs(epsilon - 1.0) < 1e-5) {
+          ede = Math.exp(x.reduce((a, b) => a + Math.log(b), 0) / n);
+        } else {
+          ede = Math.pow(x.reduce((a, b) => a + Math.pow(b, 1.0 - epsilon), 0) / n, 1.0 / (1.0 - epsilon));
+        }
+        return { ede, A: Math.max(0, Math.min(0.95, 1.0 - ede / mu)) };
+      }
+
+      function runSimulationModel(params, T) {
+        const { eta, gamma, coop, homeo, eps, shock, useShocks, homeoPrev } = params;
+        const cFrac = coop / 100;
+        const hFrac = homeo / 100;
+        const sFrac = shock / 100;
+        const divBase = 0.5 * cFrac + 0.5 * hFrac;
+
+        const schedule = buildShockSchedule(T, useShocks);
+        const frames = [];
+        const events = [];
+
+        // Condiciones iniciales realistas (año 0)
+        let K = 44.0;
+        let Kn = 95.0;
+        let co2 = 420.0;        // ppm
+        let deltaT = 1.15;      // °C sobre era preindustrial
+        let soil = 92.0;        // %
+        let bio = 90.0;         // %
+        let pop = 8.10;         // miles de millones
+        let learning = 0.0;     // bono acumulativo de aprendizaje evolutivo (0..0.28)
+        let collapsed = false;
+        let collapseYear = -1;
+
+        const concEfectiva = 0.92 * (1.0 - 0.78 * cFrac);
+        const qDep = 0.055 + 0.115 * (1.0 - eta);
+        const invRate = 0.132;
+        const alphaExtBase = 0.225 + 0.145 * (1.0 - eta);
+
+        for (let year = 0; year <= T; year++) {
+          const activeShock = schedule.find((s) => year >= s.start && year <= s.end) || null;
+          const isShockStart = activeShock && year === activeShock.start;
+
+          // Aprendizaje evolutivo institucional (Mecanismo 9)
+          const learnRate = (cFrac > 0.55 && eta > 0.62 && hFrac > 0.55 && !collapsed)
+            ? 0.0014 * (cFrac * eta * hFrac)
+            : 0;
+          if (year > 0) {
+            learning = Math.min(0.28, learning + learnRate);
+          }
+
+          const etaEff = Math.min(0.97, eta + learning * 0.25);
+          const resilience = Math.min(0.96, 0.42 * cFrac + 0.30 * divBase + 0.28 * etaEff + learning * 0.25);
+
+          // Concentración madura en 50 años (no diluida artificialmente a 500 años)
+          const alphaT = concEfectiva * Math.min(1.0, year / 50.0);
+          const shares = BASE_SHARES.map((b, idx) => (1.0 - alphaT) * b + alphaT * TARGET_SHARES[idx]);
+          const { ede, A } = bienestarAtkinson(shares, K, eps);
+          const wbEco = ede * (Kn / 100.0);
+
+          // Producción y rebote de Jevons
+          const dep = qDep * K;
+          const factorRebote = 1.0 + gamma * (0.42 + 0.78 * etaEff) * (1.0 - learning * 0.35);
+          const prodDeseada = (invRate * Kn + dep) * factorRebote;
+
+          // Choque externo agravado por temperatura (+Delta T)
+          let factorShock = 1.0;
+          let shockMitigated = false;
+          if (activeShock) {
+            const climateAmp = 1.0 + Math.max(0, deltaT - 1.5) * 0.28;
+            const vuln = (1.0 - 0.58 * etaEff) * (1.0 - 0.44 * cFrac) * (1.0 - 0.25 * divBase);
+            const rawHit = sFrac * vuln * climateAmp;
+            factorShock = Math.max(0.22, 1.0 - rawHit);
+            shockMitigated = rawHit < 0.16;
+
+            if (isShockStart) {
+              events.push({
+                year,
+                kind: shockMitigated ? 'mitigated' : 'shock',
+                title: activeShock.name,
+                detail: shockMitigated
+                  ? `Amortiguado por la red micorrízica y circularidad (impacto ${(rawHit * 100).toFixed(0)}%).`
+                  : `Impacto severo (${(rawHit * 100).toFixed(0)}%) amplificado por +${deltaT.toFixed(2)}°C.`,
+              });
+            }
+          }
+
+          let prod = prodDeseada * factorShock;
+          let extraccion = alphaExtBase * prod * (1.0 - 0.52 * etaEff);
+
+          // Tope ecológico y Homeostasis preventiva
+          if (hFrac > 0.04) {
+            const capBase = 4.65 - 3.05 * hFrac;
+            const saludKn = Kn / 100.0;
+            const capEfectivo = homeoPrev ? capBase * (0.38 + 0.62 * saludKn) : capBase;
+            if (extraccion > capEfectivo) {
+              const scale = capEfectivo / Math.max(extraccion, 1e-6);
+              extraccion = capEfectivo;
+              prod *= scale;
+            }
+          }
+
+          // Estado cualitativo
+          let status = 'Equilibrio Biomimético';
+          let statusKey = 'equilibrio';
+          if (collapsed || Kn < UMBRAL_COLAPSO) {
+            status = 'Colapso Irreversible';
+            statusKey = 'colapso';
+          } else if (Kn < 46 || deltaT > 3.1) {
+            status = 'Estrés Climático-Ecológico';
+            statusKey = 'estres';
+          } else if (A > 0.26 || wbEco < 26) {
+            status = 'Desigualdad Crítica';
+            statusKey = 'desigualdad';
+          } else if (Kn >= 74 && wbEco >= 42 && deltaT <= 1.9 && resilience >= 0.66) {
+            status = 'Simbiosis Floreciente';
+            statusKey = 'simbiosis';
+          } else if (Kn >= 56 && wbEco >= 32) {
+            status = 'Equilibrio Biomimético';
+            statusKey = 'equilibrio';
+          } else {
+            status = 'Transición Frágil';
+            statusKey = 'fragil';
+          }
+
+          frames.push({
+            year,
+            Kn,
+            K,
+            wbEco,
+            A,
+            co2,
+            deltaT,
+            soil,
+            bio,
+            pop,
+            learning,
+            resilience: resilience * 100,
+            extraccion,
+            inShock: Boolean(activeShock),
+            shockName: activeShock ? activeShock.name : '',
+            shockType: activeShock ? activeShock.type : '',
+            shockDesc: activeShock ? activeShock.desc : '',
+            shockMitigated,
+            collapsed,
+            status,
+            statusKey,
+          });
+
+          // Evolución al año siguiente
+          if (year < T) {
+            // Clima acoplado: CO2 sube con extracción virgen y baja con captura de bosques/suelo
+            const emissions = extraccion * (1.28 - 0.55 * etaEff);
+            const sink = (Kn / 100.0) * (soil / 100.0) * (1.75 + 0.45 * learning);
+            co2 = Math.max(315, Math.min(920, co2 + (emissions - sink) * 1.15));
+
+            // Anomalía térmica responde con inercia al CO2 (equilibrio logarítmico realista)
+            const targetDeltaT = 1.15 + 3.15 * Math.log2(co2 / 420.0) * 1.25;
+            deltaT = Math.max(0.85, Math.min(4.80, deltaT + (targetDeltaT - deltaT) * 0.08));
+
+            // Salud del suelo y biodiversidad con rezago
+            const targetSoil = Math.max(5, Math.min(100, Kn * (1.0 - Math.max(0, deltaT - 1.8) * 0.14)));
+            soil += (targetSoil - soil) * 0.12;
+
+            const targetBio = Math.max(4, Math.min(100, (Kn * 0.62 + soil * 0.38) * (1.0 - Math.max(0, deltaT - 1.6) * 0.16) * (0.82 + 0.18 * divBase)));
+            bio += (targetBio - bio) * 0.10;
+
+            // Regeneración ecológica modulada por temperatura y suelo
+            const tempPenalty = Math.max(0.28, 1.0 - Math.max(0, deltaT - 1.5) * 0.22);
+            const regenRate = (0.044 + 0.034 * divBase + 0.015 * learning) * tempPenalty * (0.45 + 0.55 * (soil / 100.0));
+            const regeneracion = regenRate * Kn * (1.0 - Kn / 100.0);
+
+            const shockEcoHit = activeShock ? sFrac * (1.0 - resilience) * (4.2 + Math.max(0, deltaT - 1.4) * 2.2) : 0;
+            const factorEco = 0.35 + 0.65 * (Kn / 100.0);
+
+            let knNext = Kn + regeneracion - 0.54 * extraccion - shockEcoHit;
+            let kNext = K + prod * factorEco - dep;
+
+            // Histéresis ecológica al cruzar umbral crítico
+            if (knNext < UMBRAL_COLAPSO || collapsed) {
+              if (!collapsed) {
+                collapsed = true;
+                collapseYear = year + 1;
+                events.push({
+                  year: collapseYear,
+                  kind: 'collapse',
+                  title: 'Colapso Ecológico (Histéresis)',
+                  detail: `Kₙ cayó bajo 30 con +${deltaT.toFixed(2)}°C y ${Math.round(co2)} ppm de CO₂.`,
+                });
+              }
+              knNext = knNext * 0.88 - 1.1;
+              kNext = kNext * 0.90;
+            }
+
+            Kn = Math.max(0, Math.min(100, knNext));
+            K = Math.max(2, Math.min(145, kNext));
+
+            // Demografía y transición poblacional (miles de millones)
+            const carryingCap = Math.max(1.8, (Kn / 100.0) * 10.6 * (0.85 + 0.25 * cFrac));
+            const targetPop = collapsed
+              ? Math.max(2.0, carryingCap * 0.72)
+              : Math.min(carryingCap, 8.1 + 1.8 * (1.0 - 0.55 * cFrac) * Math.min(1, year / 60));
+            const popRate = collapsed ? 0.045 : 0.025;
+            pop = Math.max(1.6, Math.min(12.5, pop + (targetPop - pop) * popRate));
+          }
+        }
+
+        // Hito positivo si sobrevive 500 años en simbiosis
+        const finalF = frames[T];
+        if (!collapsed && T >= 100 && finalF.Kn >= 70) {
+          events.push({
+            year: T,
+            kind: 'milestone',
+            title: `Estabilidad Civilizatoria (${T} años)`,
+            detail: `La biosfera mantuvo Kₙ=${finalF.Kn.toFixed(1)}, +${finalF.deltaT.toFixed(2)}°C y aprendizaje +${(finalF.learning * 100).toFixed(0)}%.`,
+          });
+        }
+
+        return { frames, schedule, events, collapseYear };
+      }
+
+      // =========================================================================
+      // 3. SONIDO AMBIENTAL PROCEDURAL (WEB AUDIO API, APAGADO POR DEFECTO)
+      // =========================================================================
+      const audioEngine = {
+        ctx: null,
+        master: null,
+        breezeFilter: null,
+        padOsc1: null,
+        padOsc2: null,
+        padGain: null,
+        enabled: false,
+
+        toggle() {
+          if (this.enabled) {
+            this.stop();
+            return false;
+          }
+          this.start();
+          return true;
+        },
+
+        start() {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.001;
+            this.master.connect(this.ctx.destination);
+
+            // Ruido suave filtrado (brisa / agua)
+            const bufSize = this.ctx.sampleRate * 2;
+            const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            let lastOut = 0;
+            for (let i = 0; i < bufSize; i++) {
+              const white = Math.random() * 2 - 1;
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 2.8;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = noiseBuf;
+            noise.loop = true;
+
+            this.breezeFilter = this.ctx.createBiquadFilter();
+            this.breezeFilter.type = 'lowpass';
+            this.breezeFilter.frequency.value = 420;
+
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.value = 0.14;
+            noise.connect(this.breezeFilter);
+            this.breezeFilter.connect(noiseGain);
+            noiseGain.connect(this.master);
+            noise.start();
+
+            // Pad armónico sutil
+            this.padOsc1 = this.ctx.createOscillator();
+            this.padOsc2 = this.ctx.createOscillator();
+            this.padOsc1.type = 'sine';
+            this.padOsc2.type = 'triangle';
+            this.padOsc1.frequency.value = 174.61; // F3
+            this.padOsc2.frequency.value = 261.63; // C4
+
+            this.padGain = this.ctx.createGain();
+            this.padGain.gain.value = 0.035;
+            this.padOsc1.connect(this.padGain);
+            this.padOsc2.connect(this.padGain);
+            this.padGain.connect(this.master);
+            this.padOsc1.start();
+            this.padOsc2.start();
+
+            this.master.gain.exponentialRampToValueAtTime(0.45, this.ctx.currentTime + 0.6);
+            this.enabled = true;
+          } catch (_err) {
+            this.enabled = false;
+          }
+        },
+
+        update(frame) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const stress = frame.collapsed ? 1 : (frame.inShock ? 0.7 : Math.max(0, (55 - frame.Kn) / 55));
+          // Sano: armónico luminoso; crisis: viento más grave y tono tenso
+          const f1 = 174.61 - stress * 62;
+          const f2 = 261.63 - stress * 104;
+          this.padOsc1.frequency.setTargetAtTime(f1, now, 0.35);
+          this.padOsc2.frequency.setTargetAtTime(f2, now, 0.35);
+          this.breezeFilter.frequency.setTargetAtTime(480 - stress * 240, now, 0.35);
+        },
+
+        stop() {
+          if (this.ctx) {
+            try { this.ctx.close(); } catch (_e) {}
+            this.ctx = null;
+          }
+          this.enabled = false;
+        },
+      };
+
+      // =========================================================================
+      // 4. ESTADO GLOBAL Y REFERENCIAS DOM
+      // =========================================================================
+      const state = {
+        horizon: 100,
+        speed: 1,
+        isPlaying: false,
+        playProgress: 0,
+        puck: { x: SCENARIOS[0].x, y: SCENARIOS[0].y },
+        targetPuck: null,
+        params: { ...SCENARIOS[0].params },
+        sim: null,
+        verdictDismissed: false,
+      };
+
+      const el = {
+        headerScenarioTag: document.getElementById('headerScenarioTag'),
+        btnChronicle: document.getElementById('btnChronicle'),
+        chronicleBadge: document.getElementById('chronicleBadge'),
+        chroniclePanel: document.getElementById('chroniclePanel'),
+        chronicleList: document.getElementById('chronicleList'),
+        chronicleSummary: document.getElementById('chronicleSummary'),
+        btnExportCsv: document.getElementById('btnExportCsv'),
+
+        hudStateCard: document.getElementById('hudStateCard'),
+        hudStatus: document.getElementById('hudStatus'),
+        hudYearSub: document.getElementById('hudYearSub'),
+        hudKn: document.getElementById('hudKn'),
+        barKn: document.getElementById('barKn'),
+        hudWb: document.getElementById('hudWb'),
+        hudLearn: document.getElementById('hudLearn'),
+        barWb: document.getElementById('barWb'),
+        hudTemp: document.getElementById('hudTemp'),
+        hudCo2: document.getElementById('hudCo2'),
+        barTemp: document.getElementById('barTemp'),
+        hudBio: document.getElementById('hudBio'),
+        hudSoil: document.getElementById('hudSoil'),
+        barBio: document.getElementById('barBio'),
+        hudAtk: document.getElementById('hudAtk'),
+        hudPop: document.getElementById('hudPop'),
+        barAtk: document.getElementById('barAtk'),
+
+        stageWrap: document.getElementById('stageWrap'),
+        biosphereCanvas: document.getElementById('biosphereCanvas'),
+        shockToast: document.getElementById('shockToast'),
+        shockToastTitle: document.getElementById('shockToastTitle'),
+        shockToastDesc: document.getElementById('shockToastDesc'),
+        stageYear: document.getElementById('stageYear'),
+        stageHorizon: document.getElementById('stageHorizon'),
+
+        verdictCard: document.getElementById('verdictCard'),
+        verdictTag: document.getElementById('verdictTag'),
+        verdictTitle: document.getElementById('verdictTitle'),
+        verdictBody: document.getElementById('verdictBody'),
+        vTemp: document.getElementById('vTemp'),
+        vAtk: document.getElementById('vAtk'),
+        vPop: document.getElementById('vPop'),
+        btnCloseVerdict: document.getElementById('btnCloseVerdict'),
+        btnVerdict500: document.getElementById('btnVerdict500'),
+        btnVerdictReplay: document.getElementById('btnVerdictReplay'),
+
+        btnPlay: document.getElementById('btnPlay'),
+        playIcon: document.getElementById('playIcon'),
+        playLabel: document.getElementById('playLabel'),
+        btnRestart: document.getElementById('btnRestart'),
+        btnSound: document.getElementById('btnSound'),
+        soundIcon: document.getElementById('soundIcon'),
+        timelineScrubber: document.getElementById('timelineScrubber'),
+        scrubberFill: document.getElementById('scrubberFill'),
+        scrubberMarkers: document.getElementById('scrubberMarkers'),
+        scrubberText: document.getElementById('scrubberText'),
+        collapseLegend: document.getElementById('collapseLegend'),
+
+        compassCanvas: document.getElementById('compassCanvas'),
+        compassStatus: document.getElementById('compassStatus'),
+        compassCoords: document.getElementById('compassCoords'),
+        scenarioPills: document.getElementById('scenarioPills'),
+
+        chkShocks: document.getElementById('chkShocks'),
+        chkHomeoPrev: document.getElementById('chkHomeoPrev'),
+        slEta: document.getElementById('slEta'),
+        slGamma: document.getElementById('slGamma'),
+        slCoop: document.getElementById('slCoop'),
+        slHomeo: document.getElementById('slHomeo'),
+        slEps: document.getElementById('slEps'),
+        slShock: document.getElementById('slShock'),
+        valEta: document.getElementById('valEta'),
+        valGamma: document.getElementById('valGamma'),
+        valCoop: document.getElementById('valCoop'),
+        valHomeo: document.getElementById('valHomeo'),
+        valEps: document.getElementById('valEps'),
+        valShock: document.getElementById('valShock'),
+
+        mechGrid: document.getElementById('mechGrid'),
+        mechCount: document.getElementById('mechCount'),
+        toast: document.getElementById('toast'),
+        toastMsg: document.getElementById('toastMsg'),
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastMsg.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+      }
+
+      // =========================================================================
+      // 5. SINCRONIZACIÓN BRÚJULA <-> TRACKBARS <-> SIMULACIÓN
+      // =========================================================================
+      function interpolateFromPuck(px, py) {
+        let wSum = 0;
+        const acc = { eta: 0, gamma: 0, coop: 0, homeo: 0, eps: 0, shock: 0 };
+        let nearest = SCENARIOS[0];
+        let minDist = Infinity;
+
+        for (const sc of SCENARIOS) {
+          const d = Math.hypot(px - sc.x, py - sc.y);
+          if (d < minDist) {
+            minDist = d;
+            nearest = sc;
+          }
+          const w = 1 / (Math.pow(d, 2.3) + 0.015);
+          wSum += w;
+          acc.eta += sc.params.eta * w;
+          acc.gamma += sc.params.gamma * w;
+          acc.coop += sc.params.coop * w;
+          acc.homeo += sc.params.homeo * w;
+          acc.eps += sc.params.eps * w;
+          acc.shock += sc.params.shock * w;
+        }
+
+        return {
+          nearest,
+          minDist,
+          params: {
+            eta: Math.round((acc.eta / wSum) * 100) / 100,
+            gamma: Math.round((acc.gamma / wSum) * 100) / 100,
+            coop: Math.round(acc.coop / wSum),
+            homeo: Math.round(acc.homeo / wSum),
+            eps: Math.round((acc.eps / wSum) * 20) / 20,
+            shock: Math.round(acc.shock / wSum),
+            useShocks: el.chkShocks.checked,
+            homeoPrev: el.chkHomeoPrev.checked,
+          },
+        };
+      }
+
+      function computePuckFromParams(p) {
+        // X: Lineal/Extractivo (-1) <-> Circular/Regenerativo (+1)
+        const x = (((p.eta - 0.10) / 0.85) * 0.55 + (p.homeo / 100) * 0.30 + (1 - p.gamma) * 0.15) * 2 - 1;
+        // Y: Desigualdad/Aislamiento (-1) <-> Justicia/Micorrizas (+1)
+        const y = (p.coop / 100) * 2 - 1;
+        const mag = Math.hypot(x, y);
+        return mag > 0.94 ? { x: (x / mag) * 0.94, y: (y / mag) * 0.94 } : { x, y };
+      }
+
+      function updateSlidersUI() {
+        const p = state.params;
+        const rows = [
+          [el.slEta, el.valEta, p.eta.toFixed(2), (p.eta - 0.10) / 0.85],
+          [el.slGamma, el.valGamma, p.gamma.toFixed(2), p.gamma],
+          [el.slCoop, el.valCoop, `${p.coop}%`, p.coop / 100],
+          [el.slHomeo, el.valHomeo, `${p.homeo}%`, p.homeo / 100],
+          [el.slEps, el.valEps, p.eps.toFixed(2), (p.eps - 0.20) / 2.80],
+          [el.slShock, el.valShock, `${p.shock}%`, p.shock / 90],
+        ];
+        for (const [sl, valEl, txt, ratio] of rows) {
+          sl.value = (sl === el.slEta || sl === el.slGamma || sl === el.slEps) ? parseFloat(txt) : parseInt(txt, 10);
+          valEl.textContent = txt;
+          sl.style.setProperty('--pct', `${Math.max(0, Math.min(100, ratio * 100))}%`);
+        }
+        el.chkShocks.checked = p.useShocks;
+        el.chkHomeoPrev.checked = p.homeoPrev;
+        renderMechanisms();
+      }
+
+      function renderMechanisms() {
+        el.mechGrid.innerHTML = '';
+        let activeCount = 0;
+        for (const m of MECHANISMS) {
+          const val = Math.max(0, Math.min(1, m.score(state.params)));
+          const active = val >= 0.55;
+          if (active) activeCount++;
+          const card = document.createElement('div');
+          card.className = `mech-card ${active ? 'active' : ''}`;
+          card.title = `${m.name}: ${m.tip} (${Math.round(val * 100)}%)`;
+          card.innerHTML = `
+            <div class="mech-name">${m.name}</div>
+            <div class="mech-bar"><div style="width:${Math.round(val * 100)}%;background:${active ? '#10b981' : '#64748b'};"></div></div>
+          `;
+          el.mechGrid.appendChild(card);
+        }
+        el.mechCount.textContent = `${activeCount} / 9 activos`;
+      }
+
+      function updateCompassLabels(nearest, minDist) {
+        const exact = minDist < 0.14;
+        el.headerScenarioTag.textContent = exact ? nearest.name : `Mezcla (${nearest.short})`;
+        el.compassStatus.innerHTML = exact
+          ? `Escenario: <strong style="color:#fff;">${nearest.name}</strong>`
+          : `Mezcla personalizada <span style="color:var(--text-muted);">(cerca de ${nearest.name})</span>`;
+        const sx = state.puck.x >= 0 ? '+' : '';
+        const sy = state.puck.y >= 0 ? '+' : '';
+        el.compassCoords.textContent = `x:${sx}${state.puck.x.toFixed(2)} y:${sy}${state.puck.y.toFixed(2)}`;
+
+        document.querySelectorAll('.sc-pill').forEach((btn) => {
+          btn.classList.toggle('active', exact && btn.dataset.id === nearest.id);
+        });
+      }
+
+      function recomputeSimulation(resetYear = false) {
+        state.sim = runSimulationModel(state.params, state.horizon);
+        if (resetYear) {
+          state.playProgress = 0;
+          state.verdictDismissed = false;
+          el.verdictCard.classList.remove('visible');
+        } else if (state.playProgress > state.horizon) {
+          state.playProgress = state.horizon;
+        }
+        renderTimelineMarkers();
+        renderChronicle();
+        syncHUD(getInterpolatedFrame());
+      }
+
+      function renderTimelineMarkers() {
+        el.timelineScrubber.max = state.horizon;
+        el.stageHorizon.textContent = `/ ${state.horizon}`;
+        el.scrubberMarkers.innerHTML = '';
+
+        for (const s of state.sim.schedule) {
+          const band = document.createElement('div');
+          band.style.position = 'absolute';
+          band.style.top = '0';
+          band.style.bottom = '0';
+          band.style.left = `${(s.start / state.horizon) * 100}%`;
+          band.style.width = `${Math.max(0.8, ((s.end - s.start + 1) / state.horizon) * 100)}%`;
+          band.style.background = 'rgba(245, 158, 11, 0.52)';
+          el.scrubberMarkers.appendChild(band);
+        }
+
+        if (state.sim.collapseYear !== -1) {
+          el.collapseLegend.style.display = 'inline';
+          const mark = document.createElement('div');
+          mark.style.position = 'absolute';
+          mark.style.top = '0';
+          mark.style.bottom = '0';
+          mark.style.width = '3px';
+          mark.style.left = `${(state.sim.collapseYear / state.horizon) * 100}%`;
+          mark.style.background = '#f43f5e';
+          mark.style.boxShadow = '0 0 8px #f43f5e';
+          el.scrubberMarkers.appendChild(mark);
+        } else {
+          el.collapseLegend.style.display = 'none';
+        }
+      }
+
+      function renderChronicle() {
+        const evs = state.sim.events;
+        el.chronicleBadge.textContent = String(evs.length);
+        el.chronicleSummary.textContent = `${evs.length} hitos en ${state.horizon} años`;
+        el.chronicleList.innerHTML = '';
+
+        if (evs.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'chronicle-item';
+          li.textContent = 'Sin choques ni eventos críticos registrados en este horizonte.';
+          el.chronicleList.appendChild(li);
+          return;
+        }
+
+        for (const ev of evs) {
+          const li = document.createElement('li');
+          li.className = 'chronicle-item';
+          const color = ev.kind === 'collapse' ? '#fb7185' : ev.kind === 'shock' ? '#fbbf24' : '#34d399';
+          li.innerHTML = `
+            <span class="chronicle-year" style="color:${color};">Año ${ev.year}</span>
+            <div>
+              <strong style="color:#f8fafc;">${ev.title}</strong>
+              <div style="color:var(--text-muted);margin-top:1px;">${ev.detail}</div>
+            </div>
+          `;
+          el.chronicleList.appendChild(li);
+        }
+      }
+
+      function getInterpolatedFrame() {
+        const frames = state.sim.frames;
+        const idx = Math.floor(state.playProgress);
+        const nextIdx = Math.min(frames.length - 1, idx + 1);
+        const t = state.playProgress - idx;
+        const a = frames[idx];
+        const b = frames[nextIdx];
+        const lerpV = (x, y) => x + (y - x) * t;
+        return {
+          year: Math.round(state.playProgress),
+          Kn: lerpV(a.Kn, b.Kn),
+          K: lerpV(a.K, b.K),
+          wbEco: lerpV(a.wbEco, b.wbEco),
+          A: lerpV(a.A, b.A),
+          co2: lerpV(a.co2, b.co2),
+          deltaT: lerpV(a.deltaT, b.deltaT),
+          soil: lerpV(a.soil, b.soil),
+          bio: lerpV(a.bio, b.bio),
+          pop: lerpV(a.pop, b.pop),
+          learning: lerpV(a.learning, b.learning),
+          resilience: lerpV(a.resilience, b.resilience),
+          extraccion: lerpV(a.extraccion, b.extraccion),
+          inShock: a.inShock,
+          shockName: a.shockName,
+          shockType: a.shockType,
+          shockDesc: a.shockDesc,
+          shockMitigated: a.shockMitigated,
+          collapsed: a.collapsed,
+          status: a.status,
+          statusKey: a.statusKey,
+        };
+      }
+
+      function syncHUD(f) {
+        el.stageYear.textContent = f.year;
+        el.hudYearSub.textContent = `Año ${f.year} / ${state.horizon}`;
+        el.scrubberText.textContent = `Año ${f.year} de ${state.horizon}`;
+        el.timelineScrubber.value = f.year;
+        el.scrubberFill.style.width = `${(state.playProgress / state.horizon) * 100}%`;
+
+        const statusColors = {
+          simbiosis: '#34d399',
+          equilibrio: '#22d3ee',
+          fragil: '#fbbf24',
+          desigualdad: '#c4b5fd',
+          estres: '#fb923c',
+          colapso: '#fb7185',
+        };
+        el.hudStatus.textContent = f.status;
+        el.hudStatus.style.color = statusColors[f.statusKey] || '#f8fafc';
+        el.hudStateCard.classList.toggle('danger-pulse', f.statusKey === 'colapso');
+
+        el.hudKn.textContent = f.Kn.toFixed(1);
+        el.barKn.style.width = `${f.Kn}%`;
+        el.barKn.style.background = f.Kn < 30 ? '#f43f5e' : f.Kn < 55 ? '#f59e0b' : '#10b981';
+
+        el.hudWb.textContent = f.wbEco.toFixed(1);
+        el.hudLearn.textContent = `Apr +${Math.round(f.learning * 100)}%`;
+        el.barWb.style.width = `${Math.min(100, (f.wbEco / 85) * 100)}%`;
+
+        el.hudTemp.textContent = `+${f.deltaT.toFixed(2)}°C`;
+        el.hudCo2.textContent = `${Math.round(f.co2)} ppm`;
+        const tempPct = Math.max(0, Math.min(100, ((f.deltaT - 0.85) / 3.95) * 100));
+        el.barTemp.style.width = `${tempPct}%`;
+        el.barTemp.style.background = f.deltaT > 2.8 ? '#f43f5e' : f.deltaT > 2.0 ? '#f59e0b' : '#34d399';
+
+        el.hudBio.textContent = `${Math.round(f.bio)}%`;
+        el.hudSoil.textContent = `Suelo ${Math.round(f.soil)}%`;
+        el.barBio.style.width = `${f.bio}%`;
+
+        el.hudAtk.textContent = `A: ${f.A.toFixed(2)}`;
+        el.hudPop.textContent = `${f.pop.toFixed(1)}B`;
+        el.barAtk.style.width = `${Math.min(100, f.A * 180)}%`;
+
+        // Toast cinematográfico de choque
+        if (f.inShock) {
+          el.shockToast.classList.add('visible');
+          el.shockToast.style.borderColor = f.shockMitigated ? 'rgba(16, 185, 129, 0.55)' : 'rgba(245, 158, 11, 0.65)';
+          el.shockToastTitle.style.color = f.shockMitigated ? '#6ee7b7' : '#fcd34d';
+          el.shockToastTitle.textContent = f.shockMitigated
+            ? `🛡 ${f.shockName} — Amortiguado`
+            : `⚡ ${f.shockName} — Impacto Activo`;
+          el.shockToastDesc.textContent = f.shockDesc;
+        } else {
+          el.shockToast.classList.remove('visible');
+        }
+
+        audioEngine.update(f);
+      }
+
+      function showVerdict() {
+        if (state.verdictDismissed) return;
+        const last = state.sim.frames[state.horizon];
+        el.verdictTitle.textContent = `${last.status} tras ${state.horizon} años`;
+        el.vTemp.textContent = `+${last.deltaT.toFixed(2)}°C`;
+        el.vAtk.textContent = last.A.toFixed(2);
+        el.vPop.textContent = `${last.pop.toFixed(1)}B`;
+
+        const isCol = last.statusKey === 'colapso';
+        el.verdictTag.textContent = isCol ? `Colapso en Año ${state.sim.collapseYear}` : `Horizonte ${state.horizon} años`;
+        el.verdictTag.style.background = isCol ? 'rgba(244,63,94,0.2)' : 'rgba(16,185,129,0.2)';
+        el.verdictTag.style.color = isCol ? '#fda4af' : '#6ee7b7';
+
+        if (isCol) {
+          el.verdictBody.textContent = `La civilización cruzó el umbral de histéresis (Kₙ < 30) en el año ${state.sim.collapseYear}. El calentamiento alcanzó +${last.deltaT.toFixed(2)}°C (${Math.round(last.co2)} ppm) y la biodiversidad cayó a ${Math.round(last.bio)}%.`;
+        } else if (last.statusKey === 'simbiosis') {
+          el.verdictBody.textContent = `Equilibrio civilizatorio sostenido: Kₙ=${last.Kn.toFixed(1)}, biodiversidad ${Math.round(last.bio)}% y bienestar justo WB_eco=${last.wbEco.toFixed(1)}. El aprendizaje evolutivo sumó +${Math.round(last.learning * 100)}% de resiliencia.`;
+        } else if (last.statusKey === 'desigualdad') {
+          el.verdictBody.textContent = `El ecosistema resistió (Kₙ=${last.Kn.toFixed(1)}), pero la alta concentración de riqueza (A=${last.A.toFixed(2)}) erosionó el bienestar social.`;
+        } else {
+          el.verdictBody.textContent = `La biosfera llegó al año ${state.horizon} en "${last.status}" con Kₙ=${last.Kn.toFixed(1)} y +${last.deltaT.toFixed(2)}°C. Prueba el horizonte de 500 años para comprobar si existen fugas acumulativas.`;
+        }
+
+        el.btnVerdict500.style.display = state.horizon === 500 ? 'none' : 'inline-flex';
+        el.verdictCard.classList.add('visible');
+      }
+
+      // =========================================================================
+      // 6. BRÚJULA CIRCULAR INTERACTIVA (POINTER EVENTS)
+      // =========================================================================
+      const compassCtx = el.compassCanvas.getContext('2d');
+      let compassSize = 300;
+      let draggingPuck = false;
+
+      function resizeCompass() {
+        const rect = el.compassCanvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        compassSize = Math.max(220, Math.floor(rect.width));
+        el.compassCanvas.width = compassSize * dpr;
+        el.compassCanvas.height = compassSize * dpr;
+        compassCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawCompass();
+      }
+
+      function drawCompass() {
+        const ctx = compassCtx;
+        const w = compassSize;
+        const cx = w / 2;
+        const cy = w / 2;
+        const R = w * 0.36;
+
+        ctx.clearRect(0, 0, w, w);
+
+        const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
+        bg.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
+        bg.addColorStop(1, 'rgba(5, 10, 16, 0.99)');
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+
+        // Tintes de cuadrante
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.clip();
+        const quads = [
+          [cx + R * 0.5, cy - R * 0.5, 'rgba(16, 185, 129, 0.18)'], // NE: Circular + Justicia
+          [cx - R * 0.5, cy - R * 0.5, 'rgba(56, 189, 248, 0.12)'], // NO: Solidaria en crisis
+          [cx + R * 0.5, cy + R * 0.5, 'rgba(167, 139, 250, 0.13)'], // SE: Tecnocracia / Jevons
+          [cx - R * 0.5, cy + R * 0.5, 'rgba(244, 63, 94, 0.18)'],  // SO: Extractivismo
+        ];
+        for (const [qx, qy, col] of quads) {
+          const g = ctx.createRadialGradient(qx, qy, 2, qx, qy, R * 0.85);
+          g.addColorStop(0, col);
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        }
+        ctx.restore();
+
+        // Anillos y ejes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        for (const f of [0.33, 0.66, 1.0]) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx - R, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.moveTo(cx, cy - R);
+        ctx.lineTo(cx, cy + R);
+        ctx.stroke();
+
+        // Etiquetas cardinales
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillText('JUSTICIA / MICORRIZAS', cx, cy - R - 11);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fillText('DESIGUALDAD / AISLAMIENTO', cx, cy + R + 16);
+
+        ctx.save();
+        ctx.translate(cx - R - 13, cy);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('LINEAL / EXTRACTIVO', 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx + R + 13, cy);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('CIRCULAR / REGENERATIVO', 0, 0);
+        ctx.restore();
+
+        // 10 Escenarios
+        for (const sc of SCENARIOS) {
+          const sx = cx + sc.x * R;
+          const sy = cy - sc.y * R;
+          const near = Math.hypot(state.puck.x - sc.x, state.puck.y - sc.y) < 0.14;
+          ctx.beginPath();
+          ctx.arc(sx, sy, near ? 5.2 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = sc.color;
+          ctx.fill();
+          ctx.strokeStyle = near ? '#ffffff' : 'rgba(5, 10, 16, 0.9)';
+          ctx.lineWidth = near ? 1.8 : 1.1;
+          ctx.stroke();
+
+          ctx.font = near ? '700 8.8px "Plus Jakarta Sans", sans-serif' : '500 8px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = near ? '#ffffff' : 'rgba(203, 213, 225, 0.78)';
+          ctx.textAlign = 'center';
+          ctx.fillText(sc.short, sx, sy + (sc.y > 0.72 ? 13 : -7));
+        }
+
+        // Vector y bolita luminosa
+        const px = cx + state.puck.x * R;
+        const py = cy - state.puck.y * R;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const glow = ctx.createRadialGradient(px, py, 2, px, py, 20);
+        glow.addColorStop(0, 'rgba(16, 185, 129, 0.7)');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(px, py, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      function movePuckFromPointer(clientX, clientY) {
+        const rect = el.compassCanvas.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const R = rect.width * 0.36;
+        let nx = (clientX - rect.left - cx) / R;
+        let ny = -(clientY - rect.top - cy) / R;
+        const mag = Math.hypot(nx, ny);
+        if (mag > 0.96) {
+          nx = (nx / mag) * 0.96;
+          ny = (ny / mag) * 0.96;
+        }
+        state.targetPuck = null;
+        state.puck.x = nx;
+        state.puck.y = ny;
+        const { params, nearest, minDist } = interpolateFromPuck(nx, ny);
+        state.params = params;
+        updateSlidersUI();
+        updateCompassLabels(nearest, minDist);
+        drawCompass();
+        recomputeSimulation(false);
+      }
+
+      el.compassCanvas.addEventListener('pointerdown', (e) => {
+        draggingPuck = true;
+        el.compassCanvas.setPointerCapture(e.pointerId);
+        movePuckFromPointer(e.clientX, e.clientY);
+      });
+      el.compassCanvas.addEventListener('pointermove', (e) => {
+        if (draggingPuck) movePuckFromPointer(e.clientX, e.clientY);
+      });
+      el.compassCanvas.addEventListener('pointerup', () => { draggingPuck = false; });
+      el.compassCanvas.addEventListener('pointercancel', () => { draggingPuck = false; });
+
+      // Pills de los 10 escenarios
+      for (const sc of SCENARIOS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sc-pill';
+        btn.dataset.id = sc.id;
+        btn.textContent = sc.name;
+        btn.addEventListener('click', () => {
+          state.targetPuck = { x: sc.x, y: sc.y, scenario: sc };
+          state.verdictDismissed = false;
+          el.verdictCard.classList.remove('visible');
+        });
+        el.scenarioPills.appendChild(btn);
+      }
+
+      // =========================================================================
+      // 7. ESCENA PANORÁMICA CINEMATOGRÁFICA A 60 FPS (CANVAS PRINCIPAL)
+      // =========================================================================
+      const ctx = el.biosphereCanvas.getContext('2d');
+      let W = 800;
+      let H = 500;
+
+      // Elementos procedurales persistentes
+      const clouds = Array.from({ length: 6 }, (_, i) => ({
+        x: i * 0.2,
+        y: 0.11 + (i % 3) * 0.06,
+        scale: 0.7 + (i % 3) * 0.35,
+        speed: 0.008 + (i % 4) * 0.003,
+      }));
+
+      const trees = [
+        { x: 0.06, type: 'conifer', scale: 1.05, seed: 1.2 },
+        { x: 0.12, type: 'broad', scale: 1.15, seed: 2.4 },
+        { x: 0.18, type: 'conifer', scale: 0.88, seed: 3.1 },
+        { x: 0.24, type: 'broad', scale: 1.08, seed: 4.3 },
+        { x: 0.30, type: 'sapling', scale: 0.72, seed: 5.0 },
+        { x: 0.36, type: 'conifer', scale: 0.96, seed: 6.2 },
+        { x: 0.59, type: 'broad', scale: 0.85, seed: 7.4 },
+        { x: 0.94, type: 'conifer', scale: 0.92, seed: 8.1 },
+      ];
+
+      const birds = Array.from({ length: 12 }, (_, i) => ({
+        x: (i * 0.09) % 1,
+        y: 0.16 + (i % 4) * 0.045,
+        speed: 0.025 + (i % 3) * 0.008,
+        phase: i * 1.1,
+      }));
+
+      const pollinators = Array.from({ length: 24 }, (_, i) => ({
+        x: 0.05 + (i * 0.038) % 0.55,
+        y: 0.44 + (i % 5) * 0.03,
+        phase: i * 0.9,
+      }));
+
+      const rainParticles = Array.from({ length: 48 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.65,
+        speed: 0.35 + Math.random() * 0.3,
+      }));
+
+      function resizeBiosphere() {
+        const rect = el.stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, Math.floor(rect.width));
+        H = Math.max(340, Math.floor(rect.height));
+        el.biosphereCanvas.width = W * dpr;
+        el.biosphereCanvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function lerpRGB(c1, c2, t) {
+        const k = Math.max(0, Math.min(1, t));
+        return `rgb(${Math.round(c1[0] + (c2[0] - c1[0]) * k)},${Math.round(c1[1] + (c2[1] - c1[1]) * k)},${Math.round(c1[2] + (c2[2] - c1[2]) * k)})`;
+      }
+
+      function drawScene(tSec, f) {
+        const groundY = H * 0.64;
+        const health = f.Kn / 100;
+        const bioFrac = f.bio / 100;
+        const soilFrac = f.soil / 100;
+        const heatFrac = Math.max(0, Math.min(1, (f.deltaT - 1.1) / 3.4));
+        const colBlend = f.collapsed ? 1 : Math.max(0, (40 - f.Kn) / 16);
+        const coop = state.params.coop / 100;
+        const eta = state.params.eta;
+
+        // 1. CIELO Y ATMÓSFERA
+        const skyTop = colBlend > 0.2
+          ? lerpRGB([10, 30, 56], [52, 14, 22], colBlend)
+          : lerpRGB([8, 34, 64], [58, 34, 24], heatFrac * 0.85);
+        const skyBot = colBlend > 0.2
+          ? lerpRGB([18, 72, 96], [88, 30, 34], colBlend)
+          : lerpRGB([18, 86, 112], [116, 68, 38], heatFrac * 0.85);
+        const skyG = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyG.addColorStop(0, skyTop);
+        skyG.addColorStop(1, skyBot);
+        ctx.fillStyle = skyG;
+        ctx.fillRect(0, 0, W, groundY + 4);
+
+        // Sol con halo atmosférico
+        const sunX = W * 0.50;
+        const sunY = H * 0.21;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 82);
+        sunGlow.addColorStop(0, colBlend > 0.4 ? 'rgba(244,63,94,0.65)' : heatFrac > 0.55 ? 'rgba(251,146,60,0.75)' : 'rgba(254,240,138,0.82)');
+        sunGlow.addColorStop(1, 'transparent');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 82, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nubes volumétricas
+        for (const cl of clouds) {
+          const cx = ((cl.x + tSec * cl.speed) % 1.2 - 0.1) * W;
+          const cy = cl.y * H;
+          const r = 24 * cl.scale;
+          ctx.fillStyle = colBlend > 0.4 ? 'rgba(120, 72, 72, 0.34)' : 'rgba(226, 232, 240, 0.16)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.arc(cx + r * 0.85, cy + 4, r * 0.78, 0, Math.PI * 2);
+          ctx.arc(cx - r * 0.75, cy + 5, r * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. CORDILLERAS LEJANAS CON CUMBRES NEVADAS QUE SE DERRITEN CON +ΔT
+        const peaks = [
+          [0.14, 0.23],
+          [0.34, 0.16],
+          [0.52, 0.25],
+          [0.74, 0.18],
+          [0.90, 0.15],
+        ];
+        ctx.fillStyle = lerpRGB([16, 44, 58], [52, 34, 34], Math.max(heatFrac, colBlend));
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        for (const [px, ph] of peaks) {
+          ctx.lineTo(W * px, groundY - H * ph);
+          ctx.lineTo(W * (px + 0.10), groundY - H * (ph * 0.35));
+        }
+        ctx.lineTo(W, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nieve en cumbres (se encoge al subir Delta T)
+        const snowRatio = Math.max(0, 1 - (f.deltaT - 1.0) / 2.6);
+        if (snowRatio > 0.05) {
+          ctx.fillStyle = `rgba(241, 245, 249, ${(0.25 + snowRatio * 0.65).toFixed(2)})`;
+          for (const [px, ph] of peaks) {
+            const topX = W * px;
+            const topY = groundY - H * ph;
+            const capH = H * ph * 0.38 * snowRatio;
+            ctx.beginPath();
+            ctx.moveTo(topX, topY);
+            ctx.lineTo(topX - capH * 0.75, topY + capH);
+            ctx.lineTo(topX + capH * 0.75, topY + capH);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // 3. SUBSUELO GEOLÓGICO Y CAPA DE HUMUS FÉRTIL
+        const soilGrad = ctx.createLinearGradient(0, groundY, 0, H);
+        soilGrad.addColorStop(0, lerpRGB([56, 36, 26], [19, 44, 34], soilFrac));
+        soilGrad.addColorStop(0.22, '#131b26');
+        soilGrad.addColorStop(1, '#060a10');
+        ctx.fillStyle = soilGrad;
+        ctx.fillRect(0, groundY, W, H - groundY);
+
+        // Capa de humus fértil (grosor proporcional a soilFrac)
+        const humusH = 6 + 22 * soilFrac;
+        ctx.fillStyle = lerpRGB([74, 48, 32], [22, 68, 48], soilFrac);
+        ctx.fillRect(0, groundY, W, humusH);
+
+        // 4. RÍO CENTRAL ANIMADO
+        const riverX = W * 0.48;
+        const riverW = (0.04 + 0.11 * health * (1 - heatFrac * 0.35)) * W;
+        const riverD = 7 + 16 * health;
+        const riverG = ctx.createLinearGradient(riverX, groundY, riverX, groundY + riverD);
+        riverG.addColorStop(0, lerpRGB([108, 86, 62], [6, 182, 212], health * (1 - heatFrac * 0.3)));
+        riverG.addColorStop(1, lerpRGB([46, 36, 30], [14, 116, 144], health));
+        ctx.fillStyle = riverG;
+        ctx.beginPath();
+        ctx.ellipse(riverX, groundY + 3, riverW, riverD * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Reflejos de agua y peces sutiles
+        if (health > 0.35) {
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < 3; i++) {
+            const rx = riverX - riverW * 0.4 + ((tSec * 22 + i * 28) % (riverW * 0.8));
+            ctx.beginPath();
+            ctx.moveTo(rx, groundY + 2 + i * 2.5);
+            ctx.lineTo(rx + 12, groundY + 2 + i * 2.5);
+            ctx.stroke();
+          }
+          if (bioFrac > 0.45) {
+            ctx.fillStyle = 'rgba(165, 243, 252, 0.75)';
+            const fishX = riverX + Math.sin(tSec * 1.4) * (riverW * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(fishX, groundY + 6, 4, 1.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Borde de suelo / grietas en colapso
+        ctx.strokeStyle = lerpRGB([132, 62, 52], [16, 185, 129], health);
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(riverX - riverW * 0.92, groundY);
+        ctx.moveTo(riverX + riverW * 0.92, groundY);
+        ctx.lineTo(W, groundY);
+        ctx.stroke();
+
+        // 5. RED MICORRÍZICA SUBTERRÁNEA LUMINOSA
+        const rootNodes = [
+          ...trees.map((tr) => ({ x: tr.x * W, y: groundY + 34 + (tr.seed % 3) * 16, kind: 'tree' })),
+          { x: W * 0.70, y: groundY + 42, kind: 'city' },
+          { x: W * 0.79, y: groundY + 56, kind: 'city' },
+          { x: W * 0.87, y: groundY + 40, kind: 'city' },
+        ];
+        const netPower = Math.max(0.06, coop * (0.35 + 0.65 * soilFrac) * (f.collapsed ? 0.2 : 1));
+        ctx.lineWidth = 1.1 + netPower * 1.6;
+
+        for (let i = 0; i < rootNodes.length - 1; i++) {
+          const a = rootNodes[i];
+          const b = rootNodes[i + 1];
+          const mx = (a.x + b.x) / 2;
+          const my = Math.max(a.y, b.y) + 18;
+          ctx.strokeStyle = f.inShock && coop > 0.5
+            ? `rgba(251, 191, 36, ${(0.24 + netPower * 0.65).toFixed(2)})`
+            : `rgba(45, 212, 191, ${(0.10 + netPower * 0.62).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(mx, my, b.x, b.y);
+          ctx.stroke();
+
+          if (netPower > 0.22) {
+            const pT = (tSec * (0.45 + coop * 0.85) + i * 0.21) % 1;
+            const inv = 1 - pT;
+            const px = inv * inv * a.x + 2 * inv * pT * mx + pT * pT * b.x;
+            const py = inv * inv * a.y + 2 * inv * pT * my + pT * pT * b.y;
+            ctx.fillStyle = f.inShock ? '#fbbf24' : '#22d3ee';
+            ctx.beginPath();
+            ctx.arc(px, py, 2 + netPower * 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (const n of rootNodes) {
+          ctx.strokeStyle = `rgba(148, 163, 184, ${(0.14 + netPower * 0.32).toFixed(2)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(n.x, groundY + 2);
+          ctx.lineTo(n.x, n.y);
+          ctx.stroke();
+          ctx.fillStyle = n.kind === 'city' ? '#22d3ee' : '#10b981';
+          ctx.globalAlpha = 0.25 + netPower * 0.75;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // 6. BOSQUE PROCEDURAL MULTI-ESPECIE
+        for (const tr of trees) {
+          const tx = tr.x * W;
+          const sway = Math.sin(tSec * 1.5 + tr.seed) * (f.inShock ? 6.5 : 2.2);
+          const trunkH = (26 + 32 * health) * tr.scale;
+
+          ctx.strokeStyle = lerpRGB([74, 52, 44], [92, 68, 52], health);
+          ctx.lineWidth = 3.8 * tr.scale;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tx, groundY);
+          ctx.quadraticCurveTo(tx + sway * 0.5, groundY - trunkH * 0.5, tx + sway, groundY - trunkH);
+          ctx.stroke();
+
+          if (health > 0.22) {
+            const leafColor = lerpRGB([154, 102, 48], [16, 185, 129], health * (1 - heatFrac * 0.32));
+            const topColor = lerpRGB([180, 122, 54], [52, 211, 153], health * (1 - heatFrac * 0.32));
+            if (tr.type === 'conifer') {
+              const cw = (13 + 11 * health) * tr.scale;
+              ctx.fillStyle = leafColor;
+              ctx.beginPath();
+              ctx.moveTo(tx + sway, groundY - trunkH - 18 * tr.scale);
+              ctx.lineTo(tx + sway - cw, groundY - trunkH + 10 * tr.scale);
+              ctx.lineTo(tx + sway + cw, groundY - trunkH + 10 * tr.scale);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              const fr = (11 + 17 * health) * tr.scale;
+              ctx.fillStyle = leafColor;
+              ctx.beginPath();
+              ctx.arc(tx + sway, groundY - trunkH, fr, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = topColor;
+              ctx.beginPath();
+              ctx.arc(tx + sway - fr * 0.28, groundY - trunkH - fr * 0.22, fr * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // 7. ASENTAMIENTO HUMANO EVOLUTIVO
+        const ecoScore = eta * 0.62 + coop * 0.38;
+        const cityX = W * 0.65;
+        if (ecoScore >= 0.50) {
+          // Ecópolis Biomimética
+          const domes = [
+            { dx: 0, r: 21 },
+            { dx: 42, r: 27 },
+            { dx: 88, r: 19 },
+            { dx: 122, r: 16 },
+          ];
+          for (let i = 0; i < domes.length; i++) {
+            const x = Math.min(W - 26, cityX + domes[i].dx);
+            const r = domes[i].r;
+            ctx.fillStyle = 'rgba(22, 34, 52, 0.94)';
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.68)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(x, groundY, r, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Techo verde / paneles solares
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, groundY, r - 2, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+
+            // Luces equilibradas según A(eps)
+            const lit = f.A < 0.22 || i === 1;
+            ctx.fillStyle = lit ? 'rgba(253, 224, 71, 0.88)' : 'rgba(71, 85, 105, 0.45)';
+            ctx.fillRect(x - 7, groundY - r * 0.46, 5, 5);
+            ctx.fillRect(x + 2, groundY - r * 0.46, 5, 5);
+          }
+
+          // Aerogenerador
+          const tx = Math.min(W - 20, cityX + 150);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tx, groundY);
+          ctx.lineTo(tx, groundY - 46);
+          ctx.stroke();
+          const ang = tSec * (f.inShock ? 5.5 : 2.3);
+          for (let b = 0; b < 3; b++) {
+            const a = ang + (b * Math.PI * 2) / 3;
+            ctx.beginPath();
+            ctx.moveTo(tx, groundY - 46);
+            ctx.lineTo(tx + Math.cos(a) * 14, groundY - 46 + Math.sin(a) * 14);
+            ctx.stroke();
+          }
+        } else {
+          // Ciudad Lineal Extractiva / Desigual
+          const towers = [
+            { dx: 0, w: 20, h: 36, elite: false },
+            { dx: 26, w: 30, h: 92, elite: true },
+            { dx: 62, w: 24, h: 54, elite: false },
+            { dx: 92, w: 18, h: 28, elite: false },
+          ];
+          for (const tw of towers) {
+            const x = Math.min(W - 28, cityX + tw.dx);
+            ctx.fillStyle = tw.elite ? '#1e293b' : '#0f172a';
+            ctx.strokeStyle = tw.elite ? 'rgba(244, 63, 94, 0.55)' : 'rgba(100, 116, 139, 0.35)';
+            ctx.lineWidth = 1.3;
+            ctx.fillRect(x, groundY - tw.h, tw.w, tw.h);
+            ctx.strokeRect(x, groundY - tw.h, tw.w, tw.h);
+
+            ctx.fillStyle = tw.elite ? '#fde047' : 'rgba(100, 116, 139, 0.3)';
+            for (let wy = groundY - tw.h + 10; wy < groundY - 8; wy += 12) {
+              ctx.fillRect(x + 4, wy, tw.w - 8, 4);
+            }
+
+            // Humo de chimenea
+            const sy = groundY - tw.h - ((tSec * 22 + tw.dx) % 48);
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x + tw.w * 0.5 + Math.sin(tSec + tw.dx) * 6, sy, 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 8. FAUNA VIVA (AVES Y POLINIZADORES)
+        if (bioFrac > 0.30) {
+          const birdCount = Math.floor(birds.length * bioFrac);
+          ctx.strokeStyle = 'rgba(241, 245, 249, 0.72)';
+          ctx.lineWidth = 1.4;
+          for (let i = 0; i < birdCount; i++) {
+            const bd = birds[i];
+            const bx = ((bd.x + tSec * bd.speed) % 1.1 - 0.05) * W;
+            const by = bd.y * H + Math.sin(tSec * 3 + bd.phase) * 4;
+            const flap = Math.sin(tSec * 9 + bd.phase) * 3.5;
+            ctx.beginPath();
+            ctx.moveTo(bx - 5, by - flap);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx + 5, by - flap);
+            ctx.stroke();
+          }
+
+          const polCount = Math.floor(pollinators.length * bioFrac);
+          for (let i = 0; i < polCount; i++) {
+            const pl = pollinators[i];
+            const px = pl.x * W + Math.sin(tSec * 1.4 + pl.phase) * 14;
+            const py = pl.y * H + Math.cos(tSec * 1.8 + pl.phase) * 9;
+            const a = 0.35 + 0.65 * Math.sin(tSec * 4 + pl.phase);
+            ctx.fillStyle = `rgba(167, 243, 208, ${a.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 1.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 9. LLUVIA REGENERATIVA O CENIZA EN COLAPSO
+        if (f.collapsed || f.Kn < 40) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+          for (const rp of rainParticles) {
+            const rx = ((rp.x + tSec * 0.03) % 1) * W;
+            const ry = ((rp.y + tSec * rp.speed * 0.35) % 0.65) * H;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (f.inShock) {
+          // Onda de choque y escudo protector si hay alta resiliencia
+          const waveR = (tSec * 210) % (W * 0.85);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.42)';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(W * 0.5, groundY * 0.48, waveR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (f.shockMitigated) {
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([7, 6]);
+            ctx.beginPath();
+            ctx.arc(W * 0.5, groundY + 8, Math.min(W * 0.44, H * 0.48), Math.PI, 0);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 8. EVENTOS DE CONTROLES, REPRODUCTOR, EXPORTACIÓN CSV Y RESIZEOBSERVER
+      // =========================================================================
+      function onManualInput() {
+        state.params = {
+          eta: parseFloat(el.slEta.value),
+          gamma: parseFloat(el.slGamma.value),
+          coop: parseInt(el.slCoop.value, 10),
+          homeo: parseInt(el.slHomeo.value, 10),
+          eps: parseFloat(el.slEps.value),
+          shock: parseInt(el.slShock.value, 10),
+          useShocks: el.chkShocks.checked,
+          homeoPrev: el.chkHomeoPrev.checked,
+        };
+        state.targetPuck = null;
+        state.puck = computePuckFromParams(state.params);
+        const { nearest, minDist } = interpolateFromPuck(state.puck.x, state.puck.y);
+        updateSlidersUI();
+        updateCompassLabels(nearest, minDist);
+        drawCompass();
+        recomputeSimulation(false);
+      }
+
+      [el.slEta, el.slGamma, el.slCoop, el.slHomeo, el.slEps, el.slShock, el.chkShocks, el.chkHomeoPrev]
+        .forEach((ctrl) => ctrl.addEventListener('input', onManualInput));
+
+      function setPlaying(playing) {
+        state.isPlaying = playing;
+        el.playIcon.textContent = playing ? '⏸' : '▶';
+        el.playLabel.textContent = playing ? 'Pausar' : 'Play';
+        if (playing && state.playProgress >= state.horizon) {
+          state.playProgress = 0;
+          state.verdictDismissed = false;
+          el.verdictCard.classList.remove('visible');
+        }
+      }
+
+      el.btnPlay.addEventListener('click', () => setPlaying(!state.isPlaying));
+      el.btnRestart.addEventListener('click', () => {
+        setPlaying(false);
+        state.playProgress = 0;
+        state.verdictDismissed = false;
+        el.verdictCard.classList.remove('visible');
+        syncHUD(getInterpolatedFrame());
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        const on = audioEngine.toggle();
+        el.soundIcon.textContent = on ? '🔊' : '🔇';
+        el.btnSound.classList.toggle('btn-sound-on', on);
+      });
+
+      el.btnChronicle.addEventListener('click', () => {
+        el.chroniclePanel.classList.toggle('open');
+      });
+
+      el.btnCloseVerdict.addEventListener('click', () => {
+        state.verdictDismissed = true;
+        el.verdictCard.classList.remove('visible');
+      });
+
+      el.btnVerdictReplay.addEventListener('click', () => {
+        state.playProgress = 0;
+        state.verdictDismissed = false;
+        el.verdictCard.classList.remove('visible');
+        setPlaying(true);
+      });
+
+      function setHorizon(nextH) {
+        state.horizon = nextH;
+        setPlaying(false);
+        document.querySelectorAll('.horizon-btn').forEach((b) => {
+          b.classList.toggle('active', parseInt(b.dataset.horizon, 10) === nextH);
+        });
+        recomputeSimulation(true);
+      }
+
+      el.btnVerdict500.addEventListener('click', () => {
+        setHorizon(500);
+        setPlaying(true);
+      });
+
+      document.querySelectorAll('.horizon-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setHorizon(parseInt(btn.dataset.horizon, 10)));
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = parseInt(btn.dataset.speed, 10);
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.classList.toggle('active-speed', parseInt(b.dataset.speed, 10) === state.speed);
+          });
+        });
+      });
+
+      el.timelineScrubber.addEventListener('input', () => {
+        setPlaying(false);
+        state.playProgress = parseFloat(el.timelineScrubber.value);
+        if (state.playProgress < state.horizon) el.verdictCard.classList.remove('visible');
+        syncHUD(getInterpolatedFrame());
+      });
+
+      // Exportación CSV completa
+      el.btnExportCsv.addEventListener('click', () => {
+        if (!state.sim) return;
+        const rows = [['Anio', 'Kn', 'K', 'WB_eco', 'A_eps', 'CO2_ppm', 'TempC', 'Biodiversidad', 'Poblacion_B', 'Estado'].join(',')];
+        for (const f of state.sim.frames) {
+          rows.push([
+            f.year,
+            f.Kn.toFixed(2),
+            f.K.toFixed(2),
+            f.wbEco.toFixed(2),
+            f.A.toFixed(4),
+            f.co2.toFixed(1),
+            f.deltaT.toFixed(2),
+            f.bio.toFixed(1),
+            f.pop.toFixed(2),
+            `"${f.status}"`,
+          ].join(','));
+        }
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `biosfera_civilizatoria_${state.horizon}a.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`CSV exportado (${state.horizon} años)`);
+      });
+
+      // ResizeObserver para redimensionado exacto sin deformación
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          resizeBiosphere();
+          resizeCompass();
+        });
+        ro.observe(el.stageWrap);
+        ro.observe(el.compassCanvas.parentElement);
+      } else {
+        window.addEventListener('resize', () => {
+          resizeBiosphere();
+          resizeCompass();
+        });
+      }
+
+      // =========================================================================
+      // 9. BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS)
+      // =========================================================================
+      let lastTs = performance.now();
+
+      function animate(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.targetPuck) {
+          state.puck.x += (state.targetPuck.x - state.puck.x) * 0.18;
+          state.puck.y += (state.targetPuck.y - state.puck.y) * 0.18;
+          if (Math.hypot(state.targetPuck.x - state.puck.x, state.targetPuck.y - state.puck.y) < 0.008) {
+            state.puck.x = state.targetPuck.x;
+            state.puck.y = state.targetPuck.y;
+            state.params = { ...state.targetPuck.scenario.params };
+            const sc = state.targetPuck.scenario;
+            state.targetPuck = null;
+            updateSlidersUI();
+            updateCompassLabels(sc, 0);
+            recomputeSimulation(false);
+          } else {
+            const { params, nearest, minDist } = interpolateFromPuck(state.puck.x, state.puck.y);
+            state.params = params;
+            updateSlidersUI();
+            updateCompassLabels(nearest, minDist);
+            recomputeSimulation(false);
+          }
+          drawCompass();
+        }
+
+        if (state.isPlaying) {
+          const baseRate = state.horizon >= 500 ? 12 : state.horizon >= 100 ? 6 : 3.2;
+          state.playProgress += dt * baseRate * state.speed;
+          if (state.playProgress >= state.horizon) {
+            state.playProgress = state.horizon;
+            setPlaying(false);
+            syncHUD(getInterpolatedFrame());
+            showVerdict();
+          } else {
+            syncHUD(getInterpolatedFrame());
+          }
+        }
+
+        drawScene(ts / 1000, getInterpolatedFrame());
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', () => {
+        updateSlidersUI();
+        updateCompassLabels(SCENARIOS[0], 0);
+        recomputeSimulation(true);
+        resizeBiosphere();
+        resizeCompass();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
